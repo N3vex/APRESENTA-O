@@ -14,17 +14,15 @@ const anterior = document.querySelector("#anterior");
 const proximo = document.querySelector("#proximo");
 const controles = document.querySelector("#controles");
 const editar = document.querySelector("#editar");
+const mensagem = document.querySelector("#mensagem");
+const botaoAnimacoes = document.querySelector("#animacoes");
 
 let atual = 0;
 let editando = false;
+let animacoesAtivas = true;
+let tempoMensagem;
 
 const chave = "apresentacao-pokedex-v3";
-
-const enderecoAnimado =
-    "https://play.pokemonshowdown.com/sprites/ani/";
-
-const enderecoGitHub =
-    "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/";
 
 const nomesPokemon = {
     1: "bulbasaur",
@@ -52,28 +50,43 @@ const nomesPokemon = {
     658: "greninja"
 };
 
-const reduzirMovimento = window.matchMedia(
-    "(prefers-reduced-motion: reduce)"
-);
+const enderecoShowdown =
+    "https://play.pokemonshowdown.com/sprites/ani/";
+
+const enderecoAnimadoGitHub =
+    "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/";
+
+const enderecoEstaticoGitHub =
+    "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/";
+
+function mostrarMensagem(texto) {
+
+    mensagem.textContent = texto;
+
+    mensagem.classList.add("visivel");
+
+    clearTimeout(tempoMensagem);
+
+    tempoMensagem = setTimeout(() => {
+
+        mensagem.classList.remove("visivel");
+
+    }, 4000);
+
+}
 
 async function carregarPokemon(imagem) {
 
     const id = imagem.dataset.id;
 
-    const imagemReserva =
-        `${enderecoGitHub}${id}.png`;
+    const imagemEstatica =
+        `${enderecoEstaticoGitHub}${id}.png`;
 
-    imagem.onerror = () => {
+    imagem.onerror = null;
 
-        imagem.onerror = null;
+    if (!animacoesAtivas) {
 
-        imagem.src = imagemReserva;
-
-    };
-
-    if (reduzirMovimento.matches) {
-
-        imagem.src = imagemReserva;
+        imagem.src = imagemEstatica;
 
         return;
 
@@ -90,7 +103,9 @@ async function carregarPokemon(imagem) {
             );
 
             if (!resposta.ok) {
-                throw new Error("Pokémon não encontrado.");
+
+                throw new Error("Pokémon não encontrado");
+
             }
 
             const dados = await resposta.json();
@@ -99,25 +114,83 @@ async function carregarPokemon(imagem) {
 
         } catch (erro) {
 
-            imagem.src = imagemReserva;
-
-            return;
+            console.warn("Erro ao consultar Pokémon:", id);
 
         }
 
     }
 
-    imagem.src = `${enderecoAnimado}${nome}.gif`;
+    if (!animacoesAtivas) {
+
+        imagem.src = imagemEstatica;
+
+        return;
+
+    }
+
+    const fontes = [];
+
+    if (nome) {
+
+        fontes.push(
+            `${enderecoShowdown}${nome}.gif`
+        );
+
+    }
+
+    fontes.push(
+        `${enderecoAnimadoGitHub}${id}.gif`
+    );
+
+    fontes.push(imagemEstatica);
+
+    let tentativa = 0;
+
+    imagem.onerror = () => {
+
+        tentativa++;
+
+        if (tentativa < fontes.length) {
+
+            imagem.src = fontes[tentativa];
+
+            if (fontes[tentativa] === imagemEstatica) {
+
+                console.warn(
+                    "GIF indisponível para o Pokémon:", id
+                );
+
+                mostrarMensagem(
+                    `GIF indisponível: ${imagem.alt}`
+                );
+
+            }
+
+        } else {
+
+            imagem.onerror = null;
+
+            console.error(
+                "Não foi possível carregar o Pokémon:", id
+            );
+
+        }
+
+    };
+
+    imagem.src = fontes[tentativa];
 
 }
 
-imagens.forEach(carregarPokemon);
+function carregarImagens() {
 
-reduzirMovimento.addEventListener("change", () => {
+    imagens.forEach(imagem => {
 
-    imagens.forEach(carregarPokemon);
+        carregarPokemon(imagem);
 
-});
+    });
+
+}
 
 function mostrarSlide(numero) {
 
@@ -159,11 +232,13 @@ function salvarTextos() {
             JSON.stringify(textos)
         );
 
+        mostrarMensagem("Textos salvos!");
+
         return true;
 
     } catch (erro) {
 
-        alert("Não foi possível salvar os textos.");
+        mostrarMensagem("Erro ao salvar os textos.");
 
         return false;
 
@@ -180,7 +255,9 @@ function carregarTextos() {
         );
 
         if (!Array.isArray(textos)) {
+
             return;
+
         }
 
         campos.forEach((campo, indice) => {
@@ -195,7 +272,7 @@ function carregarTextos() {
 
     } catch (erro) {
 
-        console.log("Erro ao carregar textos.");
+        console.error("Erro ao carregar textos.");
 
     }
 
@@ -238,7 +315,9 @@ document.querySelector("#menu").addEventListener("click", () => {
 editar.addEventListener("click", () => {
 
     if (editando && !salvarTextos()) {
+
         return;
+
     }
 
     editando = !editando;
@@ -255,6 +334,19 @@ editar.addEventListener("click", () => {
 
 });
 
+botaoAnimacoes.addEventListener("click", () => {
+
+    animacoesAtivas = !animacoesAtivas;
+
+    botaoAnimacoes.textContent =
+        animacoesAtivas
+            ? "Pausar Pokémon"
+            : "Animar Pokémon";
+
+    carregarImagens();
+
+});
+
 document.querySelector("#restaurar").addEventListener("click", () => {
 
     if (confirm("Deseja restaurar os textos originais?")) {
@@ -267,7 +359,7 @@ document.querySelector("#restaurar").addEventListener("click", () => {
 
         } catch (erro) {
 
-            alert("Não foi possível restaurar.");
+            mostrarMensagem("Erro ao restaurar os textos.");
 
         }
 
@@ -293,7 +385,7 @@ document.querySelector("#tela").addEventListener("click", async () => {
 
     } catch (erro) {
 
-        alert("Tela cheia indisponível neste navegador.");
+        mostrarMensagem("Tela cheia indisponível.");
 
     }
 
@@ -302,18 +394,24 @@ document.querySelector("#tela").addEventListener("click", async () => {
 document.addEventListener("keydown", evento => {
 
     if (evento.target.isContentEditable) {
+
         return;
+
     }
 
     switch (evento.key) {
 
         case "ArrowRight":
 
+            evento.preventDefault();
+
             mostrarSlide(atual + 1);
 
             break;
 
         case "ArrowLeft":
+
+            evento.preventDefault();
 
             mostrarSlide(atual - 1);
 
@@ -340,6 +438,8 @@ document.addEventListener("keydown", evento => {
     }
 
 });
+
+carregarImagens();
 
 carregarTextos();
 
