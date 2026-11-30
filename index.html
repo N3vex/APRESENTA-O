@@ -5,10 +5,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Pokédex - Apresentação</title>
 
-    <link rel="stylesheet" href="style.css">
-    <script src="app.js" defer></script>
+    <link rel="stylesheet" href="style.css?v=4">
+    <script src="app.js?v=4" defer></script>
 </head>
 
 <body>
@@ -45,17 +46,17 @@
                          data-id="4"
                          alt="Charmander">
 
-                    Público &amp;<br> Problema
+                    <span>Público &amp;<br> Problema</span>
 
                 </button>
 
-                <button class="cartao azul" data-go="3">
+                <button class="cartao azul-escuro" data-go="3">
 
                     <img class="pokemon"
                          data-id="7"
                          alt="Squirtle">
 
-                    Demonstração &amp;<br> Fluxo
+                    <span>Demonstração &amp;<br> Fluxo</span>
 
                 </button>
 
@@ -65,7 +66,7 @@
                          data-id="1"
                          alt="Bulbasaur">
 
-                    Trecho<br> Desafiador
+                    <span>Trecho<br> Desafiador</span>
 
                 </button>
 
@@ -75,7 +76,7 @@
                          data-id="94"
                          alt="Gengar">
 
-                    Diário de IA
+                    <span>Diário de IA</span>
 
                 </button>
 
@@ -319,7 +320,7 @@ atualizarAlbum();</code></pre>
             <a class="retro"
                href="https://github.com/leonardombarbozaDev/Pokedex"
                target="_blank"
-               rel="noopener">
+               rel="noopener noreferrer">
 
                 Acessar GitHub
 
@@ -384,7 +385,7 @@ atualizarAlbum();</code></pre>
 
         <button id="restaurar">Restaurar</button>
 
-        <button id="animacoes">Pausar Pokémon</button>
+        <button id="recarregar">Recarregar Pokémon</button>
 
         <button id="tela">Tela cheia</button>
 
