@@ -1,0 +1,394 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Pokédex</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+
+<body>
+
+    <main id="apresentacao">
+
+        <section class="slide laranja capa">
+
+            <div class="xadrez esquerda"></div>
+
+            <h1>Pokédex</h1>
+
+            <button class="retro start" data-go="1">
+                Start
+            </button>
+
+            <img class="pokemon pikachu"
+                 data-id="25"
+                 alt="Pikachu">
+
+            <div class="grama"></div>
+
+        </section>
+
+        <section class="slide laranja">
+
+            <h1>Tópicos</h1>
+
+            <div class="topicos">
+
+                <button class="cartao vermelho" data-go="2">
+
+                    <img class="pokemon"
+                         data-id="4"
+                         alt="Charmander">
+
+                    Público &amp;<br> Problema
+
+                </button>
+
+                <button class="cartao azul" data-go="3">
+
+                    <img class="pokemon"
+                         data-id="7"
+                         alt="Squirtle">
+
+                    Demonstração &amp;<br> Fluxo
+
+                </button>
+
+                <button class="cartao verde" data-go="6">
+
+                    <img class="pokemon"
+                         data-id="1"
+                         alt="Bulbasaur">
+
+                    Trecho<br> Desafiador
+
+                </button>
+
+                <button class="cartao roxo" data-go="8">
+
+                    <img class="pokemon"
+                         data-id="94"
+                         alt="Gengar">
+
+                    Diário de IA
+
+                </button>
+
+            </div>
+
+        </section>
+
+        <section class="slide vermelho publico">
+
+            <div class="xadrez superior"></div>
+
+            <article>
+
+                <h2>1 — Para quem foi desenvolvido?</h2>
+
+                <p>
+                    Desenvolvido para fãs e curiosos do universo
+                    Pokémon explorarem, pesquisarem e personalizarem
+                    seu próprio catálogo digital de forma simples
+                    e interativa.
+                </p>
+
+            </article>
+
+            <article>
+
+                <h2>2 — Qual problema é solucionado?</h2>
+
+                <p>
+                    Centraliza e simplifica a consulta aos Pokémon,
+                    permitindo pesquisar seus tipos, acompanhar
+                    evoluções e criar seus próprios Pokémon.
+                </p>
+
+            </article>
+
+            <img class="pokemon personagem-lateral"
+                 data-id="6"
+                 alt="Charizard">
+
+        </section>
+
+        <section class="slide azul tecnico">
+
+            <div class="xadrez superior"></div>
+
+            <h2>Consumindo API - Pokémon</h2>
+
+            <pre><code>async function executarPesquisa(termo) {
+
+    const buscaOriginal = termo.trim().toLowerCase();
+
+    const buscaNormalizada = buscaOriginal
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+
+    const busca = tiposTraduzidos[buscaNormalizada]
+        || tiposTraduzidos[buscaOriginal]
+        || buscaOriginal;
+
+    const idPesquisa = ++pesquisaAtual;
+
+    if (!busca) return;
+
+    salvarUltimaPesquisa(termo.trim());
+
+    resultado.innerHTML = "";
+
+    mostrarMensagem(t("searching"));</code></pre>
+
+            <p>
+                O sistema padroniza e traduz o termo digitado,
+                registra a última pesquisa e exibe uma mensagem
+                de carregamento.
+            </p>
+
+        </section>
+
+        <section class="slide azul tecnico">
+
+            <div class="xadrez superior"></div>
+
+            <h2>Consumindo API - Pokémon</h2>
+
+            <pre><code>async function obterListaNomes() {
+
+    if (listaNomes) return listaNomes;
+
+    const resposta = await fetch(
+        "https://pokeapi.co/api/v2/pokemon?limit=2000"
+    );
+
+    if (!resposta.ok) {
+        throw new Error("Erro ao carregar Pokémon.");
+    }
+
+    const dados = await resposta.json();
+
+    listaNomes = dados.results;
+
+    return listaNomes;
+
+}</code></pre>
+
+            <p>
+                Utilizamos o fetch para buscar e armazenar
+                a lista de nomes e URLs dos Pokémon,
+                facilitando as próximas pesquisas.
+            </p>
+
+        </section>
+
+        <section class="slide azul tecnico">
+
+            <div class="xadrez superior"></div>
+
+            <h2>Consumindo API - Pokémon</h2>
+
+            <pre><code>async function obterDetalhes(url) {
+
+    const resposta = await fetch(url);
+
+    if (!resposta.ok) {
+        throw new Error("Falha ao carregar Pokémon.");
+    }
+
+    const p = await resposta.json();
+
+    return {
+        id: p.id,
+        nome: nomeBonito(p.name),
+        tipos: p.types.map(item =&gt; item.type.name),
+        imagem: p.sprites?.other?.["official-artwork"]?.front_default
+            || p.sprites?.front_default || ""
+    };
+
+}</code></pre>
+
+            <p>
+                O método fetch realiza uma requisição à API
+                e retorna informações como número, nome,
+                tipos e imagem do Pokémon.
+            </p>
+
+        </section>
+
+        <section class="slide verde tecnico">
+
+            <div class="xadrez superior"></div>
+
+            <h2>Trecho Desafiador - Pokémon Adicionados</h2>
+
+            <pre><code>formularioPokemon.addEventListener("submit", e =&gt; {
+
+    e.preventDefault();
+
+    limparErros();
+
+    const nome = document.querySelector("#nome-pokemon")
+        .value.trim();
+
+    const idTexto = document.querySelector("#numero-pokemon")
+        .value.trim();
+
+    const id = Number(idTexto);
+
+    const tipos = [
+        document.querySelector("#tipo-pokemon").value
+    ].filter(Boolean);
+
+    const imagemInformada =
+        document.querySelector("#imagem-pokemon").value.trim();</code></pre>
+
+            <p>
+                Quando o formulário é enviado, o sistema impede
+                que a página seja recarregada, limpa os avisos
+                anteriores e recebe os dados digitados.
+            </p>
+
+        </section>
+
+        <section class="slide verde tecnico">
+
+            <div class="xadrez superior"></div>
+
+            <h2>Trecho Desafiador - Pokémon Adicionados</h2>
+
+            <pre><code>if (pokemonEmEdicao !== null) {
+
+    const indice = pokemonsAdicionados.findIndex(
+        p =&gt; p.id === pokemonEmEdicao
+    );
+
+    if (indice &lt; 0) return;
+
+    const anterior = { ...pokemonsAdicionados[indice] };
+
+    pokemonsAdicionados[indice] = {
+        ...anterior, id, nome, tipos, imagem
+    };
+
+    if (!salvarPokemons()) {
+        pokemonsAdicionados[indice] = anterior;
+        return;
+    }
+
+} else {
+
+    pokemonsAdicionados.push({
+        id, nome, tipos, imagem,
+        criadoEm: new Date().toISOString()
+    });
+
+    if (!salvarPokemons()) {
+        pokemonsAdicionados.pop();
+        return;
+    }
+}
+
+atualizarAlbum();</code></pre>
+
+            <p>
+                O sistema identifica se é uma edição ou um novo
+                cadastro, salva os dados no localStorage
+                e atualiza o álbum na tela.
+            </p>
+
+        </section>
+
+        <section class="slide roxo diario">
+
+            <div class="xadrez esquerda"></div>
+            <div class="xadrez direita"></div>
+
+            <h1>Diário de IA</h1>
+
+            <img class="github"
+                 src="https://raw.githubusercontent.com/devicons/devicon/master/icons/github/github-original.svg"
+                 alt="GitHub">
+
+            <a class="retro"
+               href="https://github.com/leonardombarbozaDev/Pokedex"
+               target="_blank"
+               rel="noopener">
+
+                Acessar GitHub
+
+            </a>
+
+            <img class="pokemon gengar"
+                 data-id="94"
+                 alt="Gengar">
+
+        </section>
+
+        <section class="slide laranja fim">
+
+            <div class="xadrez direita"></div>
+
+            <h1>
+                Obrigado<br>
+                pela<br>
+                atenção
+            </h1>
+
+            <button class="retro" data-go="0">
+                Ok
+            </button>
+
+            <img class="pokemon pokemon-final"
+                 data-id="133"
+                 alt="Eevee">
+
+            <img class="pokemon pokemon-final-direita"
+                 data-id="25"
+                 alt="Pikachu">
+
+            <p class="integrantes">
+                Integrantes:<br>
+                Ana Schucheman -
+                André Justino -
+                Leonardo Barboza -
+                Mariana Mendes -
+                Naihara Neves
+            </p>
+
+        </section>
+
+    </main>
+
+    <button id="menu" aria-label="Abrir controles">
+        ☰
+    </button>
+
+    <nav id="controles">
+
+        <button id="anterior">❮</button>
+
+        <span id="contador">1 / 10</span>
+
+        <button id="proximo">❯</button>
+
+        <button id="inicio">Início</button>
+
+        <button id="editar">Editar textos</button>
+
+        <button id="restaurar">Restaurar</button>
+
+        <button id="tela">Tela cheia</button>
+
+    </nav>
+
+</body>
+
+</html>

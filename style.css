@@ -1,0 +1,541 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Nunito:wght@400;600;700&display=swap');
+
+:root {
+    --laranja: #ff914d;
+    --vermelho: #ff5757;
+    --azul: #aedbf7;
+    --verde: #83d64d;
+    --roxo: #b99af0;
+    --creme: #fff1e7;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+}
+
+body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--laranja);
+}
+
+#apresentacao {
+    width: 100%;
+    height: 100dvh;
+}
+
+.slide {
+    display: none;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    padding: 5vh 6vw;
+    overflow: auto;
+}
+
+.slide.ativa {
+    display: flex;
+    flex-direction: column;
+    animation: aparecer 0.4s ease;
+}
+
+.laranja {
+    background: var(--laranja);
+}
+
+.vermelho {
+    background: var(--vermelho);
+}
+
+.azul {
+    background: var(--azul);
+}
+
+.verde {
+    background: var(--verde);
+}
+
+.roxo {
+    background: var(--roxo);
+}
+
+h1,
+h2 {
+    font-family: 'Pixelify Sans', sans-serif;
+    font-weight: 500;
+    position: relative;
+    z-index: 2;
+    margin: 0;
+    text-align: center;
+}
+
+h1 {
+    font-size: clamp(45px, 9vw, 160px);
+    color: var(--creme);
+    text-shadow: 4px 4px #00000025;
+}
+
+h2 {
+    font-size: clamp(24px, 3.5vw, 65px);
+    color: #242424;
+}
+
+p {
+    font-size: clamp(16px, 2.1vw, 36px);
+    line-height: 1.5;
+    position: relative;
+    z-index: 2;
+}
+
+button {
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.xadrez {
+    position: absolute;
+    pointer-events: none;
+    background: conic-gradient(
+        var(--creme) 25%,
+        transparent 0 50%,
+        var(--creme) 0 75%,
+        transparent 0
+    );
+    background-size: 120px 120px;
+    opacity: 0.8;
+}
+
+.esquerda {
+    left: -8%;
+    top: -10%;
+    width: 27%;
+    height: 115%;
+    transform: rotate(-18deg);
+}
+
+.direita {
+    right: -8%;
+    top: -10%;
+    width: 27%;
+    height: 115%;
+    transform: rotate(18deg);
+}
+
+.superior {
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 5vh;
+    background-size: 100px 100px;
+}
+
+.capa {
+    align-items: center;
+}
+
+.capa h1 {
+    margin-top: 7vh;
+}
+
+.retro {
+    position: relative;
+    z-index: 5;
+    background: var(--creme);
+    color: #222;
+    border: 4px solid #222;
+    box-shadow: 6px 6px #222;
+    padding: 12px 45px;
+    font-family: 'Pixelify Sans', sans-serif;
+    font-size: clamp(22px, 3vw, 45px);
+    text-decoration: none;
+    text-align: center;
+    transition: 0.2s;
+}
+
+.retro:hover {
+    background: white;
+    scale: 1.05;
+}
+
+.start {
+    position: absolute;
+    top: 44%;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.pokemon {
+    object-fit: contain;
+    image-rendering: auto;
+    filter: drop-shadow(0 12px 8px #00000025);
+}
+
+.pikachu {
+    position: absolute;
+    right: 3vw;
+    bottom: 9vh;
+    width: 35vw;
+    height: 55vh;
+    z-index: 3;
+}
+
+.grama {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 16vh;
+    background: linear-gradient(
+        #a4cf45,
+        #4b7d23
+    );
+
+    clip-path: polygon(
+        0 35%, 3% 12%, 6% 40%,
+        9% 0, 12% 35%, 15% 10%,
+        18% 40%, 21% 0, 24% 35%,
+        27% 15%, 30% 40%, 33% 0,
+        36% 30%, 39% 10%, 42% 40%,
+        45% 0, 48% 30%, 51% 10%,
+        54% 40%, 57% 0, 60% 30%,
+        63% 10%, 66% 40%, 69% 0,
+        72% 30%, 75% 10%, 78% 40%,
+        81% 0, 84% 30%, 87% 10%,
+        90% 40%, 93% 0, 96% 30%,
+        100% 10%, 100% 100%, 0 100%
+    );
+
+    z-index: 4;
+    pointer-events: none;
+}
+
+.topicos {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    align-items: center;
+    gap: 2.5vw;
+    flex: 1;
+    padding-bottom: 5vh;
+}
+
+.cartao {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 42vh;
+    border: 4px solid #222;
+    box-shadow: 7px 7px #222;
+    padding: 15px;
+    font-family: 'Pixelify Sans', sans-serif;
+    font-size: clamp(18px, 2.3vw, 42px);
+    transition: transform 0.2s;
+}
+
+.cartao:hover {
+    transform: translateY(-12px);
+}
+
+.cartao .pokemon {
+    width: 90%;
+    height: 25vh;
+    margin-bottom: 15px;
+}
+
+.publico {
+    justify-content: center;
+    gap: 5vh;
+}
+
+.publico article {
+    width: 72%;
+    z-index: 2;
+}
+
+.publico h2 {
+    text-align: left;
+    color: var(--creme);
+}
+
+.publico p {
+    margin-left: 3vw;
+    color: #222;
+}
+
+.personagem-lateral {
+    position: absolute;
+    right: 1vw;
+    bottom: 5vh;
+    width: 25vw;
+    height: 45vh;
+    pointer-events: none;
+}
+
+.tecnico {
+    gap: 3vh;
+    padding-top: 8vh;
+}
+
+.tecnico h2 {
+    flex-shrink: 0;
+}
+
+.tecnico pre {
+    position: relative;
+    flex: 1;
+    min-height: 100px;
+    margin: 0;
+    padding: 2vw;
+    background: #141923;
+    color: #b8dbff;
+    border: 3px solid #303744;
+    border-radius: 10px;
+    box-shadow: 5px 5px #00000030;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-family: Consolas, monospace;
+    font-size: clamp(12px, 1.4vw, 24px);
+    line-height: 1.4;
+}
+
+.tecnico p {
+    flex-shrink: 0;
+    margin: 0;
+    text-align: center;
+}
+
+.diario {
+    align-items: center;
+    justify-content: center;
+    gap: 4vh;
+}
+
+.diario h1 {
+    color: #58416f;
+    font-size: clamp(40px, 7vw, 110px);
+}
+
+.github {
+    width: 15vw;
+    max-height: 25vh;
+    z-index: 2;
+}
+
+.gengar {
+    position: absolute;
+    right: 5vw;
+    bottom: 5vh;
+    width: 22vw;
+    height: 35vh;
+    pointer-events: none;
+}
+
+.fim {
+    align-items: center;
+}
+
+.fim h1 {
+    font-size: clamp(45px, 7vw, 110px);
+    line-height: 1;
+    margin-top: 2vh;
+}
+
+.fim .retro {
+    margin-top: 5vh;
+}
+
+.pokemon-final {
+    position: absolute;
+    bottom: 10vh;
+    left: 3vw;
+    width: 25vw;
+    height: 35vh;
+}
+
+.pokemon-final-direita {
+    position: absolute;
+    bottom: 10vh;
+    right: 3vw;
+    width: 25vw;
+    height: 35vh;
+}
+
+.integrantes {
+    position: absolute;
+    bottom: 1vh;
+    left: 3vw;
+    right: 3vw;
+    font-size: clamp(12px, 1.4vw, 25px);
+    text-align: center;
+}
+
+#menu {
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    width: 45px;
+    height: 45px;
+    background: #222;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 24px;
+    z-index: 20;
+    opacity: 0.5;
+}
+
+#menu:hover {
+    opacity: 1;
+}
+
+#controles {
+    display: none;
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: 95vw;
+    padding: 12px;
+    background: #222e;
+    color: white;
+    border-radius: 12px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    z-index: 20;
+}
+
+#controles.aberto {
+    display: flex;
+}
+
+#controles button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 5px;
+    background: #444;
+    color: white;
+    font-size: 14px;
+}
+
+#controles button:hover {
+    background: #666;
+}
+
+#controles button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+[contenteditable="true"],
+[contenteditable="plaintext-only"] {
+    outline: 2px dashed #333;
+    outline-offset: 5px;
+}
+
+@keyframes aparecer {
+
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+
+}
+
+@media (max-width: 700px) {
+
+    .slide {
+        padding: 7vh 5vw;
+    }
+
+    .topicos {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        padding-top: 15px;
+    }
+
+    .cartao {
+        min-height: 25vh;
+        padding: 10px;
+    }
+
+    .cartao .pokemon {
+        height: 15vh;
+    }
+
+    .pikachu {
+        width: 70vw;
+        height: 35vh;
+        bottom: 8vh;
+    }
+
+    .publico {
+        justify-content: flex-start;
+        gap: 1vh;
+    }
+
+    .publico article {
+        width: 100%;
+    }
+
+    .personagem-lateral {
+        position: relative;
+        align-self: center;
+        width: 35vw;
+        height: 18vh;
+        bottom: auto;
+        right: auto;
+    }
+
+    .tecnico pre {
+        font-size: 12px;
+        padding: 15px;
+    }
+
+    .github {
+        width: 30vw;
+    }
+
+    .gengar {
+        width: 30vw;
+        height: 20vh;
+    }
+
+    .pokemon-final,
+    .pokemon-final-direita {
+        width: 40vw;
+        height: 25vh;
+        bottom: 15vh;
+    }
+
+    .xadrez {
+        background-size: 70px 70px;
+    }
+
+    #controles button {
+        font-size: 12px;
+        padding: 8px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
