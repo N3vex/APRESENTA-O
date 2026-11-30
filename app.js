@@ -15,49 +15,18 @@ const proximo = document.querySelector("#proximo");
 const controles = document.querySelector("#controles");
 const editar = document.querySelector("#editar");
 const mensagem = document.querySelector("#mensagem");
-const botaoAnimacoes = document.querySelector("#animacoes");
 
 let atual = 0;
 let editando = false;
-let animacoesAtivas = true;
 let tempoMensagem;
 
 const chave = "apresentacao-pokedex-v3";
 
-const nomesPokemon = {
-    1: "bulbasaur",
-    2: "ivysaur",
-    3: "venusaur",
-    4: "charmander",
-    5: "charmeleon",
-    6: "charizard",
-    7: "squirtle",
-    8: "wartortle",
-    9: "blastoise",
-    25: "pikachu",
-    26: "raichu",
-    39: "jigglypuff",
-    52: "meowth",
-    54: "psyduck",
-    94: "gengar",
-    130: "gyarados",
-    133: "eevee",
-    143: "snorlax",
-    149: "dragonite",
-    150: "mewtwo",
-    151: "mew",
-    448: "lucario",
-    658: "greninja"
-};
+const enderecoAnimado =
+    "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/showdown/";
 
-const enderecoShowdown =
-    "https://play.pokemonshowdown.com/sprites/ani/";
-
-const enderecoAnimadoGitHub =
-    "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/versions/generation-v/black-white/animated/";
-
-const enderecoEstaticoGitHub =
-    "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/";
+const enderecoAlternativo =
+    "https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/other/showdown/";
 
 function mostrarMensagem(texto) {
 
@@ -75,74 +44,18 @@ function mostrarMensagem(texto) {
 
 }
 
-async function carregarPokemon(imagem) {
+function carregarPokemon(imagem, recarregar = false) {
 
     const id = imagem.dataset.id;
 
-    const imagemEstatica =
-        `${enderecoEstaticoGitHub}${id}.png`;
+    const versao = recarregar
+        ? `?v=${Date.now()}`
+        : "";
 
-    imagem.onerror = null;
-
-    if (!animacoesAtivas) {
-
-        imagem.src = imagemEstatica;
-
-        return;
-
-    }
-
-    let nome = nomesPokemon[id];
-
-    if (!nome) {
-
-        try {
-
-            const resposta = await fetch(
-                `https://pokeapi.co/api/v2/pokemon/${id}`
-            );
-
-            if (!resposta.ok) {
-
-                throw new Error("Pokémon não encontrado");
-
-            }
-
-            const dados = await resposta.json();
-
-            nome = dados.name;
-
-        } catch (erro) {
-
-            console.warn("Erro ao consultar Pokémon:", id);
-
-        }
-
-    }
-
-    if (!animacoesAtivas) {
-
-        imagem.src = imagemEstatica;
-
-        return;
-
-    }
-
-    const fontes = [];
-
-    if (nome) {
-
-        fontes.push(
-            `${enderecoShowdown}${nome}.gif`
-        );
-
-    }
-
-    fontes.push(
-        `${enderecoAnimadoGitHub}${id}.gif`
-    );
-
-    fontes.push(imagemEstatica);
+    const fontes = [
+        `${enderecoAnimado}${id}.gif${versao}`,
+        `${enderecoAlternativo}${id}.gif${versao}`
+    ];
 
     let tentativa = 0;
 
@@ -154,27 +67,30 @@ async function carregarPokemon(imagem) {
 
             imagem.src = fontes[tentativa];
 
-            if (fontes[tentativa] === imagemEstatica) {
-
-                console.warn(
-                    "GIF indisponível para o Pokémon:", id
-                );
-
-                mostrarMensagem(
-                    `GIF indisponível: ${imagem.alt}`
-                );
-
-            }
-
         } else {
 
             imagem.onerror = null;
 
             console.error(
-                "Não foi possível carregar o Pokémon:", id
+                "Não foi possível carregar o GIF:",
+                id
+            );
+
+            mostrarMensagem(
+                `Erro ao carregar ${imagem.alt}`
             );
 
         }
+
+    };
+
+    imagem.onload = () => {
+
+        console.log(
+            "Pokémon carregado:",
+            imagem.alt,
+            imagem.src
+        );
 
     };
 
@@ -182,11 +98,11 @@ async function carregarPokemon(imagem) {
 
 }
 
-function carregarImagens() {
+function carregarImagens(recarregar = false) {
 
     imagens.forEach(imagem => {
 
-        carregarPokemon(imagem);
+        carregarPokemon(imagem, recarregar);
 
     });
 
@@ -221,7 +137,7 @@ function salvarTextos() {
 
     const textos = campos.map(campo => {
 
-        return campo.innerText;
+        return campo.textContent;
 
     });
 
@@ -264,7 +180,11 @@ function carregarTextos() {
 
             if (typeof textos[indice] === "string") {
 
-                campo.innerText = textos[indice];
+                if (campo.textContent !== textos[indice]) {
+
+                    campo.innerText = textos[indice];
+
+                }
 
             }
 
@@ -334,16 +254,11 @@ editar.addEventListener("click", () => {
 
 });
 
-botaoAnimacoes.addEventListener("click", () => {
+document.querySelector("#recarregar").addEventListener("click", () => {
 
-    animacoesAtivas = !animacoesAtivas;
+    carregarImagens(true);
 
-    botaoAnimacoes.textContent =
-        animacoesAtivas
-            ? "Pausar Pokémon"
-            : "Animar Pokémon";
-
-    carregarImagens();
+    mostrarMensagem("Recarregando Pokémon...");
 
 });
 
@@ -359,7 +274,7 @@ document.querySelector("#restaurar").addEventListener("click", () => {
 
         } catch (erro) {
 
-            mostrarMensagem("Erro ao restaurar os textos.");
+            mostrarMensagem("Erro ao restaurar.");
 
         }
 
